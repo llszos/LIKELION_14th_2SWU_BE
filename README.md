@@ -22,6 +22,7 @@
 
 **📅 프로젝트 기간:** 2026.09.10 ~ 2026.12.03  
 **🔗 서비스 바로가기:** [gyeot.shop](https://gyeot.shop)  
+⚠️ 2026.12 서비스 운영을 종료해 접속되지 않거나 일부 기능이 동작하지 않을 수 있습니다.  
 **💻 프론트엔드 레포지토리:** [LIKELION_14th_2SWU_FE](https://github.com/LEle-donut91/LIKELION_14th_2SWU_FE)
 
 </div>
@@ -64,7 +65,7 @@
 
 ## 💡 서비스 소개
 
-기존 보호자 · 돌봄 체계는 가족을 기본 단위로 가정하지만, 실제로는 친구 · 연인 · 동거인 · 이웃이 더 가까운 지원망인 경우가 많습니다.<br>
+기존 보호자 · 돌봄 체계는 주로 가족을 중심으로 구성되지만, 친구 · 연인 · 동거인 · 이웃이 더 가까운 지원망이 되기도 합니다.<br>
 곁은 이런 관계에서 필요한 정보와 도움, 연락 방법을 미리 맞춰 두고, 도움이 필요한 순간 바로 부탁하고 응답할 수 있게 합니다.
 
 - **필요한 만큼만 공유:** 담당자는 요청할 때 고른 안심카드 항목만, 수락한 요청이 끝날 때까지만 볼 수 있습니다.
@@ -118,6 +119,8 @@
 
 ## 🧱 시스템 구조
 
+아래 구조도와 배포 흐름은 서비스 운영 당시 구성을 나타냅니다.
+
 <img src="docs/images/gyeot-architecture.png" alt="곁 시스템 구조" width="900">
 
 - **요청 흐름:** 프론트엔드의 HTTPS 요청을 Nginx가 받아 Spring Boot로 전달하고, 데이터는 AWS RDS(MySQL)에 저장합니다.
@@ -150,7 +153,7 @@
 
 - 📄 [API 명세서](https://like-atlasaurus-184.notion.site/API-8e9098617aed837681c8012baef98eef)
 - 📏 [API 공통규칙](https://like-atlasaurus-184.notion.site/API-429098617aed80abb21cc1bed62c1ba8)
-- 🧪 [Swagger UI](https://api.gyeot.shop/swagger-ui/index.html)
+- 🧪 Swagger UI: 운영 종료로 접속 불가, 로컬 실행 후 [localhost](http://localhost:8080/swagger-ui/index.html)에서 확인
 
 각 영역을 펼치면 엔드포인트 목록을 볼 수 있습니다.
 
@@ -307,7 +310,8 @@ docker run --name gyeot-mysql --env "MYSQL_ROOT_PASSWORD=$env:DB_PASSWORD" --env
 | `INVITATION_BASE_URL` | | 초대 링크의 프론트 주소. local 기본값 `http://localhost:5173/invitations` |
 | `CORS_ALLOWED_ORIGINS` | | 허용할 프론트 origin. local 기본값 `http://localhost:5173` |
 
-두 키는 Base64로 인코딩한 난수 키로, `openssl rand -base64 32`로 만듭니다(PowerShell 명령은 [.env.example](.env.example) 참고). 키가 없으면 서버가 시작되지 않고, 바꾸면 기존 토큰과 암호화한 데이터를 읽을 수 없으니 한 번 만든 키를 계속 씁니다.<br>
+두 키는 Base64로 인코딩한 난수 키로, `openssl rand -base64 32`로 만듭니다(PowerShell 명령은 [.env.example](.env.example) 참고). <br>
+키가 없으면 서버가 시작되지 않고, 바꾸면 기존 토큰과 암호화한 데이터를 읽을 수 없으니 한 번 만든 키를 계속 씁니다.<br>
 `.env` 파일은 자동으로 읽지 않으니, 터미널 또는 IntelliJ Run Configuration에 주입합니다.
 
 **4. 서버 실행**
@@ -342,6 +346,8 @@ docker run --name gyeot-mysql --env "MYSQL_ROOT_PASSWORD=$env:DB_PASSWORD" --env
 
 ## 🚢 배포 (CI/CD)
 
+> 2026.12 서비스 운영을 종료해 AWS 리소스를 정리했고, Deploy 워크플로는 비활성화했습니다. 아래는 운영 당시 구성입니다.
+
 | 워크플로 | 실행 조건 | 하는 일 |
 | --- | --- | --- |
 | [CI](.github/workflows/ci.yaml) | `develop` · `main` 대상 PR, `develop` Push | 전체 빌드와 테스트 |
@@ -358,12 +364,12 @@ docker run --name gyeot-mysql --env "MYSQL_ROOT_PASSWORD=$env:DB_PASSWORD" --env
 **브랜치 전략: Git Flow 기반**
 
 ```
-feat/{이슈번호}-{기능} ──PR──▶ develop ──(개발 서버 자동 배포)──▶ PR ──▶ main (제출 · 배포 기준)
+feat/{이슈번호}-{기능} ──PR──▶ develop ──(개발 서버 자동 배포)──▶ PR ──▶ main (최종 제출 기준)
 ```
 
 | 브랜치 | 용도 |
 | --- | --- |
-| `main` | 제출 · 배포 기준 |
+| `main` | 최종 제출 기준 |
 | `develop` | 기능 통합, 개발 서버 자동 배포 |
 | `type/이슈번호-영문-kebab-case` | 이슈 단위 작업 브랜치 (예: `feat/69-create-and-detail-request`) |
 
@@ -387,5 +393,5 @@ feat/{이슈번호}-{기능} ──PR──▶ develop ──(개발 서버 자�
 ## 🔒 보안
 
 - 비밀번호 · JWT 키 · 토큰 · 운영 접속값은 코드 · 문서 · GitHub · Notion에 기록하지 않습니다.
-- Refresh Token은 HttpOnly 쿠키로 전달하고, Access Token은 프론트 메모리에만 보관합니다. Refresh 쿠키가 포함된 상태 변경 요청에는 CSRF 토큰을 검증합니다.
+- Refresh Token은 HttpOnly 쿠키로 전달하고, Access Token은 프론트 메모리에만 보관합니다. <br> Refresh 쿠키가 포함된 상태 변경 요청에는 CSRF 토큰을 검증합니다.
 - 안심카드 정보는 암호화해 저장하고, 민감정보 원문을 로그 · 증빙에 남기지 않습니다.
